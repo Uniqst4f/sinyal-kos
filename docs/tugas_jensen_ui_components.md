@@ -50,6 +50,16 @@ sinyalkos-project/
 | `biaya_ekstra` | angka ≥ 0 | Rupiah per bulan |
 | `cerita_biaya` | teks | boleh kosong |
 
+### Pilihan jawaban di survei asli
+
+| Kolom | Nilai |
+|---|---|
+| `lantai` | `Lantai 1 Lorong Dalam / Terhalang Bangunan Lain`, `Lantai 1 Dekat Jendela / Menghadap Area Terbuka`, `Lantai 2`, `Lantai 3`, `Lantai-Lantai Selanjutnya` |
+| `preferensi` | `Menggunakan SIM`, `Menggunakan WiFi` |
+| `provider` | `Telkomsel / by.U`, `Indosat (IM3 / Tri)`, `XL / Axis`, `Smartfren` |
+
+Nama lain di data dummy (`Ciseke`, `Lantai Atas`, `WiFi`, dan sebagainya) hanya untuk tes.
+
 ### Fungsi antar-modul
 
 | Fungsi | Mengembalikan |
@@ -204,4 +214,4 @@ Dengan default (6 bulan, Rp100.000): biaya bulanan Rp150.000, total Rp900.000, s
 ## Bagian laporan
 
 - Deskripsi Antarmuka: wireframe, palet warna indikator, tangkapan layar tiap halaman (ambil versi akhir setelah integrasi).
-- Analisis Pengenalan Pola: lorong dalam vs lantai atas, jam sibuk malam, hubungan skor rendah dan biaya tambahan. **Tulis kesimpulannya hanya dari data survei asli**; kalau datanya tidak menunjukkan pola itu, laporkan apa adanya. Kerangka tulisan bisa disiapkan sekarang.
+- Analisis Pengenalan Pola: lorong dalam vs dekat jendela, Lantai 2, Lantai 3, dan lantai selanjutnya, jam sibuk malam, hubungan skor rendah dan biaya tambahan. **Tulis kesimpulannya hanya dari data survei asli**; kalau datanya tidak menunjukkan pola itu, laporkan apa adanya. Kerangka tulisan bisa disiapkan sekarang.

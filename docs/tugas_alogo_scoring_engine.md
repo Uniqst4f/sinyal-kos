@@ -50,6 +50,16 @@ sinyalkos-project/
 | `biaya_ekstra` | angka ≥ 0 | Rupiah per bulan |
 | `cerita_biaya` | teks | boleh kosong |
 
+### Pilihan jawaban di survei asli
+
+| Kolom | Nilai |
+|---|---|
+| `lantai` | `Lantai 1 Lorong Dalam / Terhalang Bangunan Lain`, `Lantai 1 Dekat Jendela / Menghadap Area Terbuka`, `Lantai 2`, `Lantai 3`, `Lantai-Lantai Selanjutnya` |
+| `preferensi` | `Menggunakan SIM`, `Menggunakan WiFi` |
+| `provider` | `Telkomsel / by.U`, `Indosat (IM3 / Tri)`, `XL / Axis`, `Smartfren` |
+
+Nama lain di data dummy (`Ciseke`, `Lantai Atas`, `WiFi`, dan sebagainya) hanya untuk tes.
+
 ### Fungsi antar-modul
 
 | Fungsi | Mengembalikan |
@@ -88,6 +98,8 @@ Modul ini murni perhitungan: tidak membaca file dan tidak memakai Streamlit. Tid
 
 ### 1. `compute_individual_scores(df)`
 Kembalikan salinan `df` dengan kolom `skor_mahasiswa = (skor_lancar + skor_stabil) / 2`.
+
+> Catatan data: pertanyaan survei untuk `skor_stabil` menanyakan "sinyal WiFi atau internet", sedangkan `skor_lancar` menanyakan seluler tanpa WiFi. Rumus tetap rata-rata sesuai blueprint; tulis hal ini sebagai **keterbatasan** di laporan. Jangan ubah rumus tanpa kesepakatan tim.
 
 ### 2. `classify_zone_status(mean_score: float) -> dict`
 1. Jika `pd.isna(mean_score)`, kembalikan status `Tidak Ada Data`.

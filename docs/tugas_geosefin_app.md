@@ -50,6 +50,16 @@ sinyalkos-project/
 | `biaya_ekstra` | angka ≥ 0 | Rupiah per bulan |
 | `cerita_biaya` | teks | boleh kosong |
 
+### Pilihan jawaban di survei asli
+
+| Kolom | Nilai |
+|---|---|
+| `lantai` | `Lantai 1 Lorong Dalam / Terhalang Bangunan Lain`, `Lantai 1 Dekat Jendela / Menghadap Area Terbuka`, `Lantai 2`, `Lantai 3`, `Lantai-Lantai Selanjutnya` |
+| `preferensi` | `Menggunakan SIM`, `Menggunakan WiFi` |
+| `provider` | `Telkomsel / by.U`, `Indosat (IM3 / Tri)`, `XL / Axis`, `Smartfren` |
+
+Nama lain di data dummy (`Ciseke`, `Lantai Atas`, `WiFi`, dan sebagainya) hanya untuk tes.
+
 ### Fungsi antar-modul
 
 | Fungsi | Mengembalikan |
@@ -132,7 +142,7 @@ Jika `is_low_sample`, tampilkan `st.warning` bahwa responden kurang dari 3. Lalu
 ### 3. Form tambah laporan
 - Pakai `st.form(..., clear_on_submit=True)`.
 - `selectbox` untuk daerah, lantai, preferensi, provider, frekuensi WiFi; `slider` 1–5 untuk kedua skor; `multiselect` jam gangguan; `number_input` biaya (min 0); `text_input` / `text_area` untuk dua teks.
-- Pilihan sementara boleh diambil dari data dummy. Ganti dengan daftar final dari kuesioner (15 daerah, 5 lantai, 4 operator).
+- Pilihan lantai, preferensi, dan provider: pakai tabel "Pilihan jawaban di survei asli". Daerah, frekuensi WiFi, dan jam gangguan: salin persis dari Google Forms.
 - Gabungkan jam dengan `", ".join(jam)`.
 - Setelah simpan: tampilkan `st.success` dan `st.rerun()` bila ingin data langsung muncul (simpan pesan sukses di `st.session_state` agar tidak hilang).
 - Jika memakai `@st.cache_data`, panggil `st.cache_data.clear()` setelah menyimpan.

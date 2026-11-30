@@ -50,6 +50,16 @@ sinyalkos-project/
 | `biaya_ekstra` | angka ≥ 0 | Rupiah per bulan |
 | `cerita_biaya` | teks | boleh kosong |
 
+### Pilihan jawaban di survei asli
+
+| Kolom | Nilai |
+|---|---|
+| `lantai` | `Lantai 1 Lorong Dalam / Terhalang Bangunan Lain`, `Lantai 1 Dekat Jendela / Menghadap Area Terbuka`, `Lantai 2`, `Lantai 3`, `Lantai-Lantai Selanjutnya` |
+| `preferensi` | `Menggunakan SIM`, `Menggunakan WiFi` |
+| `provider` | `Telkomsel / by.U`, `Indosat (IM3 / Tri)`, `XL / Axis`, `Smartfren` |
+
+Nama lain di data dummy (`Ciseke`, `Lantai Atas`, `WiFi`, dan sebagainya) hanya untuk tes.
+
 ### Fungsi antar-modul
 
 | Fungsi | Mengembalikan |
@@ -86,14 +96,39 @@ Nilai `zone_info`:
 
 ### Konstanta
 - `STANDARD_COLUMNS`: list 11 nama kolom sesuai urutan di atas.
-- `COLUMN_MAP`: dictionary `{"pertanyaan Google Forms": "nama_kolom"}`. Isi dulu dengan header dummy dari `CSV_MENTAH` di file tes. Setelah form final, **tambahkan** header asli (jangan hapus yang dummy agar tes tetap jalan).
+- `COLUMN_MAP`: dictionary `{"pertanyaan Google Forms": "nama_kolom"}`. Isi dengan header dummy dari `CSV_MENTAH` di file tes **dan** header asli berikut:
+
+```python
+COLUMN_MAP = {
+    'Kalau boleh tahu, saat ini kamu ngekos di daerah/nama kos mana?': 'daerah',
+    'Di lantai berapa kamar kos kamu berada?': 'lantai',
+    'Apakah anda lebih memilih menggunakan kartu SIM atau WIFI': 'preferensi',
+    'Provider seluler (kartu SIM) utama apa yang kamu pakai di kos?': 'provider',
+    'Seberapa sering kamu menggunakan WiFi kosan sehari-hari?': 'frekuensi_wifi',
+    'Seberapa lancar sinyal seluler (4G/5G tanpa WiFi) di dalam kamar kos kamu?': 'skor_lancar',
+    'Seberapa sering sinyal kartu SIM di kos terasa lambat/gangguan pada waktu-waktu berikut?': 'waktu_gangguan',
+    'Seberapa sering sinyal WiFi atau internet di kos terasa lambat/gangguan pada waktu-waktu tersebut?': 'skor_stabil',
+    'Kalau kamu menjawab "Jarang" atau "Tidak Pernah" menggunakan WiFi kos pada bagian sebelumnya, apa alasannya?': 'alasan_wifi',
+    'Berapa estimasi biaya tambahan per bulan (dalam Rupiah) akibat sinyal buruk? Tulis angka saja tanpa titik atau Rp. Contohnya misalnya: 150000 atau 0 jika tidak ada': 'biaya_ekstra',
+    'Ceritakan singkat alasan atau bentuk pengeluaran tambahannya': 'cerita_biaya',
+}
+```
 
 ### 1. `load_and_clean_data(filepath: str) -> pd.DataFrame`
 1. Baca dengan `pd.read_csv(filepath)`.
-2. Hilangkan spasi di awal/akhir nama header, lalu `rename(columns=COLUMN_MAP)`.
+2. Rapikan header (header asli punya spasi ganda dan baris baru): `df.columns = [" ".join(c.split()) for c in df.columns]`, lalu `rename(columns=COLUMN_MAP)`.
 3. Ambil hanya 11 kolom standar, sesuai urutan (`Timestamp` otomatis terbuang). Jika ada kolom yang tidak ditemukan, `raise ValueError` yang menyebut nama kolomnya.
 4. Isi `NaN` pada `alasan_wifi`, `cerita_biaya`, dan `waktu_gangguan` dengan `""`.
-5. `biaya_ekstra`: isian **kosong** menjadi `0`. Ubah ke angka dengan `pd.to_numeric(errors="coerce")`. Isian **rusak** (misal `lima puluh ribu`) harus tetap `NaN` supaya ditangkap validator. Petunjuk: catat posisi yang kosong sebelum konversi.
+5. `biaya_ekstra`: bersihkan dengan fungsi di bawah, lalu `df["biaya_ekstra"] = bersihkan_biaya(df["biaya_ekstra"])`. Kosong, `-`, dan `Tidak ada` menjadi `0`; isian yang tidak jelas tetap `NaN` supaya ditangkap validator.
+
+```python
+def bersihkan_biaya(kolom):
+    teks = kolom.astype("string").str.strip().str.lower().fillna("")
+    teks = teks.replace({"": "0", "-": "0", "tidak ada": "0"})
+    pola = r"^(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:\.0)?$"
+    angka = teks.str.extract(pola)[0].str.replace(".", "", regex=False)
+    return pd.to_numeric(angka, errors="coerce").astype("float64")
+```
 
 ### 2. `parse_likert_columns(df: pd.DataFrame) -> pd.DataFrame`
 1. Bekerja pada salinan: `df.copy()`.
@@ -103,9 +138,11 @@ Nilai `zone_info`:
 5. Jangan membuang atau memperbaiki nilai di luar 1–5. Itu urusan validator.
 
 ### 3. Kuesioner dan dataset asli
-- Finalkan Google Forms (skala Likert berjangkar 1–5). Tetapkan 15 pilihan daerah, 5 kategori lantai, dan 4 operator. Nama-nama selain contoh di blueprint yang muncul di file tes hanyalah dummy.
-- Teks pilihan `waktu_gangguan` **tidak boleh mengandung koma**.
-- Kumpulkan minimal 30 responden. Jangan mengumpulkan nama atau nomor telepon bila tidak diperlukan.
+- Simpan unduhan form sebagai `data/raw_gforms.csv` (tidak ikut ter-commit).
+- Cek manual, jangan ditebak: biaya `Rp.30.000-Rp.50.0000` (rentang dan salah ketik) serta `100` (kemungkinan salah ketik). Catat keputusannya di laporan.
+- Per 30 November 2026 ada 25 responden; targetnya minimal 30. Fokuskan ke daerah yang sudah ada agar tiap kombinasi daerah dan lantai punya ≥ 3 responden.
+- Perbaiki bila form masih disebarkan: pertanyaan jam gangguan sebaiknya "Kapan sinyal paling sering lambat?". Pertanyaan sumber `skor_stabil` menanyakan "WiFi atau internet", bukan hanya seluler. Jika diubah, catat tanggalnya karena jawaban lama dan baru berbeda makna.
+- Teks pilihan `waktu_gangguan` tidak boleh mengandung koma.
 - Setelah unduh hasil ke `data/raw_gforms.csv`, buat dataset bersih:
 
 ```bash

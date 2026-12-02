@@ -4,7 +4,7 @@ import pandas as pd
 REQUIRED_COLUMNS = []
 MIN_SAMPLE = 3
 
-
+#halorizali
 def validate_dataset(df):
     pass
 

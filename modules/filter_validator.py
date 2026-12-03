@@ -15,3 +15,5 @@ def get_filter_options(df):
 
 def filter_kamar(df, daerah, lantai):
     pass
+
+    #anjing babi monyet itu binatang

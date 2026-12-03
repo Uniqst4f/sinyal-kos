@@ -7,6 +7,7 @@ REQUIRED_COLUMNS = ["daerah", "lantai", "preferensi", "priovider", "frekuensi_wi
                     "biaya_ekstra", "cerita_biaya"]
 MIN_SAMPLE = 3
 
+
 def validate_dataset(df):
     pesan_error = []
     for kol in REQUIRED_COLUMNS:

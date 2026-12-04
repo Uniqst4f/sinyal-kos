@@ -1,6 +1,8 @@
 import pandas as pd
 import streamlit as st
 
+KOSONG = {"", "-", "tidak ada"}
+
 
 def format_rupiah(nilai) -> str:
     return f"Rp{nilai:,.0f}".replace(",", ".")
@@ -39,16 +41,23 @@ def render_status_cards(mean_score, zone_info, cost_info, sample_count):
             st.success(teks_status)
 
     with col2:
-        st.metric("Biaya Ekstra per Bulan", format_rupiah(cost_info["rata_biaya_bulanan"]))
+        st.metric(
+            "Biaya Ekstra per Bulan", format_rupiah(cost_info["rata_biaya_bulanan"])
+        )
 
     with col3:
-        st.metric("Total Kerugian Selama Sewa", format_rupiah(cost_info["total_kerugian_kuota"]))
+        st.metric(
+            "Total Kerugian Selama Sewa",
+            format_rupiah(cost_info["total_kerugian_kuota"]),
+        )
         saran = (
             "Kamar lantai atas lebih hemat"
             if cost_info["rekomendasi"] == "pindah_atas"
             else "Pindah ke atas belum lebih hemat"
         )
-        st.caption(f"Total selisih sewa: {format_rupiah(cost_info['total_selisih_sewa'])} — {saran}")
+        st.caption(
+            f"Total selisih sewa: {format_rupiah(cost_info['total_selisih_sewa'])} — {saran}"
+        )
 
 
 def render_provider_ranking(ranking_df):
@@ -83,9 +92,10 @@ def render_peak_hours_and_notes(peak_series, subset_df):
     for _, row in subset_df.iterrows():
         cerita = row["cerita_biaya"]
         alasan = row["alasan_wifi"]
-        if pd.notna(cerita) and str(cerita).strip() != "":
+
+        if pd.notna(cerita) and str(cerita).strip().lower() not in KOSONG:
             catatan.append(f"- {str(cerita).strip()}")
-        if pd.notna(alasan) and str(alasan).strip() != "":
+        if pd.notna(alasan) and str(alasan).strip().lower() not in KOSONG:
             catatan.append(f"- {str(alasan).strip()}")
 
     if not catatan:
